@@ -1,0 +1,35 @@
+# Caliper benchmark definition for the two chaincodes.
+#
+# The round settings below target about 200 transactions for each chaincode.
+# The exact total can vary a little depending on the Caliper version and the
+# selected rate control, but this keeps the benchmark short and easy to run.
+
+test:
+  name: pharma-traceability-benchmark
+  description: Simple Caliper benchmark for registry and transaction chaincodes
+  workers:
+    number: 1
+  rounds:
+    - label: add-drug-registry
+      txNumber: 200
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 20
+      workload:
+        module: workloads/addDrugWorkload.js
+        arguments:
+          contractId: registry
+          invokerIdentity: User1@org1.example.com
+
+    - label: add-transaction
+      txNumber: 200
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 20
+      workload:
+        module: workloads/recordTransactionWorkload.js
+        arguments:
+          contractId: transaction
+          invokerIdentity: User1@org1.example.com
