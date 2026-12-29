@@ -89,4 +89,20 @@
 * **Viva Defense පිළිතුර:** *"Our research proposes an architectural **Framework** combining Hyperledger Fabric, Dual Isolation Forests, and Pre-Commit Validation, and we implemented a working **Prototype System** as a Proof-of-Concept to empirically evaluate its accuracy, multi-hop traceability, and fraud prevention."*
 
 ---
+
+## 📅 2026-12-29 — Git Backup & Real Dataset Retraining (`feature/real-data-retrain`)
+
+* **Git Repository Setup:**
+  * Root `.gitignore` නිර්මාණය කර original working system එක `main` branch එකට commit (`92ba864`) කර `https://github.com/Ravindu08/pharma-blockchain.git` වෙත push කරන ලදී.
+  * අලුත් datasets සඳහා වෙනම **`feature/real-data-retrain`** branch එක නිර්මාණය කරන ලදී (ඉදිරියේදී මාස 6ක dataset ලැබුණු විට `main` වෙතින් වෙනම branch එකක් සාදා compare කළ හැක).
+* **Dataset Preparation (`ai/scripts/prepare_v3_datasets.py`):**
+  * **NMRA 2026 (`MEDICINE_VALID_REGISTRATIONS_16.12.2026.xls`):** `6,653` valid records clean කර `nmra_clean.csv` වෙත save කරන ලදී.
+  * **Transactions v3 (`Pharma_Supply_Chain_Transactions_Dataset_v3.xlsx`):** `260` rows අතුරින් `Verified` human-medicine rows **`217`** ක් filter කර (`Needs_Review`, veterinary `Stock_Records`, returns, සහ non-medicine items ඉවත් කර), `133/217` ක් NMRA 2026 සමඟ match කරන ලදී.
+  * **Statistical Data Augmentation:** එම සැබෑ Sri Lankan pharmacy records 217 පදනම් කරගෙන **`5,000`** rows (`transactions_raw.csv`, `transactions_clean.csv`) නිර්මාණය කරන ලදී (`Quantity` min `1`, median `2`, mean `4.90`, max `62`).
+* **Model Retraining & Verification:**
+  * **Module A (`model_a_registry/train_model.py`):** `6,653` records මත retrain කරන ලදී (Flagged: `333`, Anomaly rate: `5.01%`).
+  * **Module B (`model_b_transactions/train_model.py`):** `5,000` augmented records මත retrain කරන ලදී (Flagged: `250`, Anomaly rate: `5.00%`).
+  * **Verification (`test_end_to_end.py`):** `5/5 scenarios passed`.
+
+---
 *(සටහන: ඉදිරි සෑම පියවරක්ම සම්පූර්ණ කළ පසු දිනය සහ විස්තර මෙම ගොනුවට එකතු කරනු ලැබේ.)*
