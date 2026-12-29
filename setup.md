@@ -89,4 +89,39 @@
 * **Viva Defense පිළිතුර:** *"Our research proposes an architectural **Framework** combining Hyperledger Fabric, Dual Isolation Forests, and Pre-Commit Validation, and we implemented a working **Prototype System** as a Proof-of-Concept to empirically evaluate its accuracy, multi-hop traceability, and fraud prevention."*
 
 ---
+
+## 📅 2026-12-29 — Phase 1 Approved & Phase 2 Started (`feature/fullstack-platform`)
+
+* **Branch Created:** `main` වෙතින් `feature/fullstack-platform` branch එක නිර්මාණය කර [PROJECT_PLAN.md](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/PROJECT_PLAN.md) Full-Stack 7-Phase Architecture අනුව update කරන ලදී.
+* **Phase 2 Scope:** PostgreSQL (Docker), Node.js/Express + Prisma ORM, JWT + bcrypt + RBAC (`AGENT`, `DISTRIBUTOR`, `PHARMACY`, `ADMIN`), User Management, Public Medicine Catalogue, සහ React + TypeScript + Vite + Tailwind CSS Frontend.
+* **Phase 2 Implemented Files (`feature/fullstack-platform`):**
+  * [docker-compose.yml](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/docker-compose.yml): PostgreSQL 16 service on port `5433` (local Windows `postgresql-x64-18` `5432` port conflict වළක්වා ගැනීමට).
+  * [schema.prisma](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/prisma/schema.prisma) & [seed.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/prisma/seed.js): Full ER models (`Organization`, `User`, `Medicine`, `Transaction`, `AIAnalysis`, `Stock`, `StockMovement`, `AuditLog`) + Real NMRA CSV import + Demo accounts.
+  * Backend API ([app.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/app.js), [auth.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/routes/auth.js), [users.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/routes/users.js), [medicines.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/routes/medicines.js)): JWT + bcrypt + RBAC + Rate Limiting + Helmet + Audit Logs. Verified `node -e "require('./src/app')"` passed.
+  * Frontend ([App.tsx](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/frontend/src/App.tsx), [PublicCataloguePage.tsx](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/frontend/src/pages/PublicCataloguePage.tsx), [LoginPage.tsx](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/frontend/src/pages/LoginPage.tsx), [RoleDashboardPage.tsx](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/frontend/src/pages/RoleDashboardPage.tsx)): `tsc -b && vite build` passed (`0` errors).
+* **Phase 2 Verification (2026-12-29):**
+  * Docker PostgreSQL 16 (`pharmachain_postgres` on port `5433`) started & healthy; Prisma migration `20261229133234_init` applied.
+  * Seeded `4` Demo Organizations, `4` Demo Users (`DemoUser@2026`), and **`6,635` real NMRA medicines** from `nmra_clean.csv`.
+  * Backend (`http://localhost:4000`) & Frontend (`http://localhost:5173`) running; API checks passed (`/api/health` -> `ok / connected`, `/api/medicines?q=PARACETAMOL` -> `69` matches, Admin JWT Login & `/api/users` -> `4` users).
+
+* **Phase 3 Verification (2026-12-29):**
+  * **Backend:** Added `POST /api/medicines/import` ([medicines.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/routes/medicines.js)), [transactions.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/routes/transactions.js), and [stock.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/routes/stock.js).
+  * **Frontend:** Updated [RoleDashboardPage.tsx](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/frontend/src/pages/RoleDashboardPage.tsx) with Transactions, Batch Stock, Receipt Confirmation, and Admin NMRA CSV/Excel Import (`tsc -b && vite build` passed with `0` errors).
+  * **End-to-End API Test:** `Agent -> Distributor` (`100` units, `DISPATCHED` -> `RECEIVED`) -> `Distributor -> Pharmacy` (`40` units, `DISPATCHED` -> `RECEIVED`) -> Verified atomic stock balances (`Dist = 60`, `Pharm = 40`).
+
+* **Phase 4 Verification (2026-12-29):**
+  * **AI Service (`/ai-service`):** FastAPI service (`http://localhost:8000`) with Isolation Forest + Autoencoder (`sklearn.MLPRegressor` on local Python `3.14.2`, `tensorflow.keras` in [Dockerfile](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/ai-service/Dockerfile) for Python 3.11) + [evaluate.py](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/ai-service/app/evaluate.py).
+  * **Backend & Frontend Integration:** Added [aiClient.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/lib/aiClient.js), AI gating in [transactions.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/routes/transactions.js), and Admin AI Review Queue in [RoleDashboardPage.tsx](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/frontend/src/pages/RoleDashboardPage.tsx) (`tsc -b && vite build` passed).
+
+* **Phase 5 Verification & Cleanup (2026-12-29):**
+  * **Cleanup:** Moved `nmra_clean.csv` & `transactions_clean.csv` to `ai-service/data/` and removed redundant `pharma-blockchain-project` files from `feature/fullstack-platform` (preserved on `main`).
+  * **Hyperledger Fabric (`/blockchain`):** Created JS chaincode [pharmachainContract.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/blockchain/chaincode/pharmachainContract.js) (`node -c` passed), [setup-fabric.sh](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/blockchain/scripts/setup-fabric.sh), and Backend [fabricClient.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/lib/fabricClient.js) (`@hyperledger/fabric-gateway`).
+  * **Traceability UI:** Added Blockchain Traceability tab in [RoleDashboardPage.tsx](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/frontend/src/pages/RoleDashboardPage.tsx) + `GET /api/transactions/traceability/:regNo`.
+
+* **Phase 6 & 7 Verification & Git Push (2026-12-29):**
+  * **CSV Reports:** Added [reports.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/src/routes/reports.js) (`/api/reports/transactions.csv`, `/api/reports/stock.csv`) and Admin CSV Reports tab in [RoleDashboardPage.tsx](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/frontend/src/pages/RoleDashboardPage.tsx).
+  * **Tests & Docs:** Created [integration.test.js](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/backend/tests/integration.test.js), [README.md](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/README.md), and [docs/README.md](file:///c:/Users/Dell/Desktop/Research/Development/Research%20Real/docs/README.md).
+  * **Git Branch:** Pushed full-stack platform separately to `origin feature/fullstack-platform` (`main` and `feature/real-data-retrain` untouched).
+
+---
 *(සටහන: ඉදිරි සෑම පියවරක්ම සම්පූර්ණ කළ පසු දිනය සහ විස්තර මෙම ගොනුවට එකතු කරනු ලැබේ.)*

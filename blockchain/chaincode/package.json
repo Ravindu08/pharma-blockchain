@@ -1,0 +1,13 @@
+{
+  "name": "pharmachain-contract",
+  "version": "1.0.0",
+  "description": "Hyperledger Fabric JavaScript Chaincode for PharmaChain AI",
+  "main": "index.js",
+  "scripts": {
+    "start": "fabric-chaincode-node start"
+  },
+  "dependencies": {
+    "fabric-contract-api": "^2.5.4",
+    "fabric-shim": "^2.5.4"
+  }
+}

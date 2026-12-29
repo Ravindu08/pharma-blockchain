@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  AGENT
+  DISTRIBUTOR
+  PHARMACY
+  ADMIN
+}
+
+enum OrganizationType {
+  AGENT
+  DISTRIBUTOR
+  PHARMACY
+  ADMIN
+}
+
+enum TransactionStatus {
+  DRAFT
+  PENDING_AI
+  PENDING_REVIEW
+  APPROVED
+  DISPATCHED
+  RECEIVED
+  REJECTED
+}
+
+enum StockMovementReason {
+  RECEIPT_CONFIRM
+  DISPATCH
+}
+
+model Organization {
+  id           String           @id @default(uuid())
+  name         String           @unique
+  type         OrganizationType
+  fabricMspId  String?
+  address      String?
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  users        User[]
+  stocks       Stock[]
+  sentTxs      Transaction[]    @relation("SenderOrg")
+  receivedTxs  Transaction[]    @relation("ReceiverOrg")
+}
+
+model User {
+  id             String        @id @default(uuid())
+  email          String        @unique
+  fullName       String
+  passwordHash   String
+  role           UserRole
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  createdTxs     Transaction[] @relation("CreatedBy")
+  reviewedAI     AIAnalysis[]  @relation("ReviewedBy")
+  auditLogs      AuditLog[]
+}
+
+model Medicine {
+  id           String        @id @default(uuid())
+  regNo        String        @unique
+  genericName  String
+  brandName    String
+  dosage       String?
+  packSize     String?
+  packType     String?
+  manufacturer String
+  country      String
+  localAgent   String?
+  regDate      String?
+  regStatus    String        @default("VALID")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  transactions Transaction[]
+  stocks       Stock[]
+
+  @@index([brandName])
+  @@index([genericName])
+  @@index([manufacturer])
+  @@index([country])
+}
+
+model Transaction {
+  id                String            @id @default(uuid())
+  txCode            String            @unique
+  regNo             String
+  medicine          Medicine          @relation(fields: [regNo], references: [regNo])
+  batchNumber       String
+  expiryDate        DateTime
+  gtin              String?
+  quantity          Int
+  unitPrice         Decimal           @db.Decimal(12, 2)
+  totalPrice        Decimal           @db.Decimal(14, 2)
+  senderOrgId       String
+  senderOrg         Organization      @relation("SenderOrg", fields: [senderOrgId], references: [id])
+  receiverOrgId     String
+  receiverOrgIdRel  Organization      @relation("ReceiverOrg", fields: [receiverOrgId], references: [id])
+  createdById       String
+  createdBy         User              @relation("CreatedBy", fields: [createdById], references: [id])
+  transactionDate   DateTime
+  status            TransactionStatus @default(DRAFT)
+  senderConfirmed   Boolean           @default(false)
+  receiverConfirmed Boolean           @default(false)
+  receivedQuantity  Int?
+  discrepancyNote   String?
+  fabricTxId        String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  aiAnalysis        AIAnalysis?
+  stockMovements    StockMovement[]
+
+  @@index([regNo])
+  @@index([status])
+  @@index([senderOrgId])
+  @@index([receiverOrgId])
+}
+
+model AIAnalysis {
+  id                   String      @id @default(uuid())
+  transactionId        String      @unique
+  transaction          Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  isolationForestScore Float
+  autoencoderError     Float
+  combinedScore        Float
+  thresholdUsed        Float
+  isSuspicious         Boolean
+  explanation          String?
+  featureSnapshot      Json?
+  reviewDecision       String?
+  reviewNotes          String?
+  reviewedById         String?
+  reviewedBy           User?       @relation("ReviewedBy", fields: [reviewedById], references: [id])
+  reviewedAt           DateTime?
+  createdAt            DateTime    @default(now())
+}
+
+model Stock {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  regNo          String
+  medicine       Medicine        @relation(fields: [regNo], references: [regNo])
+  batchNumber    String
+  expiryDate     DateTime
+  availableQty   Int             @default(0)
+  lastUpdated    DateTime        @updatedAt
+
+  movements      StockMovement[]
+
+  @@unique([organizationId, regNo, batchNumber])
+  @@index([organizationId])
+}
+
+model StockMovement {
+  id            String              @id @default(uuid())
+  stockId       String
+  stock         Stock               @relation(fields: [stockId], references: [id])
+  transactionId String
+  transaction   Transaction         @relation(fields: [transactionId], references: [id])
+  deltaQty      Int
+  reason        StockMovementReason
+  createdAt     DateTime            @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+}
