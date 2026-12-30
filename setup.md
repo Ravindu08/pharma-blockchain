@@ -124,4 +124,19 @@
   * **Git Branch:** Pushed full-stack platform separately to `origin feature/fullstack-platform` (`main` and `feature/real-data-retrain` untouched).
 
 ---
+
+## 📅 2026-12-30 — Research Scope, Data Justification & Evaluation Strategy
+
+### 1. Supply Chain Scope & Roles Clarification
+* **SPC & MSD:** Approved proposal එකේ SPC/MSD සඳහන් වන නිසා supervisor සමඟ confirm කළ යුතු අතර, real data ලබාගැනීමේදී private-sector data පාවිච්චි කරමින් SPC/MSD demo Distributor organizations ලෙස system එකේ තබාගත හැක.
+* **Manufacturer vs. Agent:** ඖෂධ බොහොමයක් විදේශයන්හි නිෂ්පාදනය කර local **Agent** හරහා ආනයනය කරන බැවින් Manufacturer login නොමැතිව Agent විසින් batch details register කිරීම සැබෑ ලෝකයට ගැළපේ.
+* **Batch Re-approval & Outgoing Stock:** එකම batch එකක් නැවත shipment වලදී regulator විසින් නැවත approve කිරීම අවශ්‍ය නොවේ (recall නොවූ බව සහ ඉතිරි quantity පරීක්ෂාව පමණි). Pharmacy stock යථාර්ථවාදීව පවත්වා ගැනීමට **Dispense / Write-off (Sold, Damaged, Expired)** සහ **Inter-Pharmacy Transfer (AI Flagging)** future enhancement ලෙස සැලසුම් කර ඇත.
+* **NMRA Agent Mismatch:** NMRA dataset එකේ සඳහන් agent නමට වඩා වෙනස් agent කෙනෙක් batch register කරන්නේ නම් hard-block නොකර **Warning / Reviewer Queue** වෙත යොමු කිරීම වඩාත් ප්‍රායෝගිකයි.
+
+### 2. Data & AI Anomaly Evaluation Strategy
+* **NMRA Dataset:** දැනට ඇති 2026 NMRA dataset එක (`6,653` valid registrations) සම්පූර්ණයෙන්ම ප්‍රමාණවත් වේ.
+* **Upstream (`Agent → Distributor`) Data:** Commercial confidentiality නිසා Agent → Distributor real invoices නොමැති වුවද, **Distributor/Supplier → Pharmacy real invoices** (`260` rows / `217` verified medicine rows + 3–6 month POS export when available) මඟින් AI Anomaly Detection (Quantity, Price, Timing Gap, Expiry) 100% train කළ හැක. Agent → Distributor hop එක controlled synthetic/demo scenarios මඟින් verify කෙරේ.
+* **Unsupervised Training & Controlled Anomaly Injection:** Real pharmacy records තුළ confirmed fraud labels නොමැති වීම සාමාන්‍ය තත්ත්වයකි. Isolation Forest + Autoencoder models **unsupervised** ලෙස normal baseline මත train කර, evaluation (Precision, Recall, F1-score, FPR) සඳහා **Controlled Anomaly Injection** (Quantity spikes, Price anomalies, Rapid duplicate dispatches, Short-expiry batches) භාවිතා කරන බව thesis එකේ පැහැදිලිව සඳහන් කෙරේ.
+
+---
 *(සටහන: ඉදිරි සෑම පියවරක්ම සම්පූර්ණ කළ පසු දිනය සහ විස්තර මෙම ගොනුවට එකතු කරනු ලැබේ.)*
